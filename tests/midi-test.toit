@@ -58,6 +58,12 @@ test-sysex:
     expect-equals midi.SYSEX-END messages[2].type
     expect-equals dump (send messages)
 
+    // A clock message in the middle of the dump is received once.
+    messages = receive #[0xF0, 0x41, 1, 0xF8, 2, 0xF7, 0x90, 60, 100] 5
+    expect-equals [midi.SYSEX-BEGIN, midi.TIMING-CLOCK, midi.SYSEX-DATA, midi.SYSEX-END, midi.NOTE-ON]
+        messages.map: it.type
+    expect-equals #[1, 2] (messages[2] as midi.SysexDataMessage).data
+
     messages = receive #[0xF0, 0, 0x20, 0x33, 9, 0xF7] 3
     expect-equals #[0, 0x20, 0x33] (messages[0] as midi.SysexMessage).vendor
 

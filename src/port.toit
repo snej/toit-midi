@@ -116,6 +116,7 @@ class Port:
                     received_ (SysexDataMessage buf.bytes)
                     buf = buffer.Buffer
             else if b >= 0xF8:
+                in_.read-byte
                 dispatch-realtime_ b // Handle realtime
             else:
                 // Dump ends at the first non-realtime system status byte:
