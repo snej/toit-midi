@@ -201,7 +201,7 @@ class SysexMessage extends Message:
 
     constructor .vendor/ByteArray --time=Time.now:
         super SYSEX-BEGIN --time=time
-        if not ((vendor.size == 1 and vendor[0] == 0) or (vendor.size == 3 and vendor[0] == 0)):
+        if not ((vendor.size == 1 and vendor[0] != 0) or (vendor.size == 3 and vendor[0] == 0)):
             throw "Invalid MIDI vendor ID"
 
     copy -> SysexMessage:
