@@ -19,7 +19,8 @@ class TimedQueue:
         i/int := ?
         //TODO: This could be optimized by using a priority queue aka heap.
         for i = events_.size - 1; i >= 0; i--:
-            if (event.compare-to events_[i]) > 0:
+            // Messages with the same time are sent in the order they were queued.
+            if (event.compare-to events_[i]) >= 0:
                 break
         events_.insert event --at=(i + 1)
         log.debug "Q: Enqueued $event at $i"
@@ -34,7 +35,7 @@ class TimedQueue:
             removes and returns it.
         Otherwise, or if the queue is empty, returns null. */
     try-receive -> Message?:
-        if not events_.is-empty and events_.first.time >= Time.now:
+        if not events_.is-empty and events_.first.time <= Time.now:
             return events_.remove-first
         else:
             return null

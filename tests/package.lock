@@ -1,0 +1,5 @@
+prefixes:
+  midi: toit-midi
+packages:
+  toit-midi:
+    path: ..
