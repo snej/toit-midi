@@ -50,14 +50,19 @@ class Port:
     receive-loop_:
         last-status/int := 0
         while not Task.current.is-canceled:
-            // Read the status byte, or else reuse the last one:
+            // Read the status byte, or else reuse the last one. In that case the byte
+            // that was just read is already the first parameter.
             status := read-non-realtime-byte_
             time ::= Time.now
+            first-parameter/int? := null
             if status < 0x80:
                 if last-status < 0x80: continue
+                first-parameter = status
                 status = last-status                // reuse last status, if not given
             else if status < 0xF0:
                 last-status = status
+            else:
+                last-status = 0                     // system messages end the running status
 
             // Consult the info table:
             info/int := ?
@@ -74,7 +79,7 @@ class Port:
             p2/int? := null
             if (info & BYTES_MASK_) > 0:
                 // Read parameter byte(s):
-                p1 = read-non-realtime-byte_
+                p1 = first-parameter or read-non-realtime-byte_
                 if p1 >= 0x80:
                     log.warn "Ignoring invalid data byte after $(%02x status)"
                     continue
@@ -111,6 +116,7 @@ class Port:
                     received_ (SysexDataMessage buf.bytes)
                     buf = buffer.Buffer
             else if b >= 0xF8:
+                in_.read-byte
                 dispatch-realtime_ b // Handle realtime
             else:
                 // Dump ends at the first non-realtime system status byte:
